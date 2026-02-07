@@ -1,0 +1,8 @@
+[package]
+name = "perp-ob"
+version = "0.1.0"
+edition = "2021"
+description = "Minimal off-chain perpetual order book with deterministic replay"
+license = "MIT"
+
+[dependencies]

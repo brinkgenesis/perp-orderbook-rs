@@ -113,6 +113,72 @@ fn main() {
     println!("  Live orders:       {}", engine.book.total_order_count());
     println!("  Replayed orders:   {}", replayed.book.total_order_count());
 
+    // ─── Concurrent Demo ────────────────────────────────────────────
+    println!("\n═══════════════════════════════════════════════════");
+    println!("  Concurrent Intake (MPSC) — Demo");
+    println!("═══════════════════════════════════════════════════\n");
+
+    use std::thread;
+
+    let (handle, join_handle) = spawn_engine_recoverable();
+
+    // Thread 1: buyers
+    let hb = handle.clone();
+    let t1 = thread::spawn(move || {
+        for i in 0..5 {
+            let reports = hb
+                .submit(Command::PlaceOrder {
+                    client_order_id: 500 + i,
+                    side: Side::Buy,
+                    order_type: OrderType::Limit,
+                    price: Some(10_000),
+                    qty: 10,
+                })
+                .unwrap();
+            for r in &reports {
+                println!("  [buyer]  {}", r);
+            }
+        }
+    });
+
+    // Thread 2: sellers
+    let hs = handle.clone();
+    let t2 = thread::spawn(move || {
+        for i in 0..5 {
+            let reports = hs
+                .submit(Command::PlaceOrder {
+                    client_order_id: 600 + i,
+                    side: Side::Sell,
+                    order_type: OrderType::Limit,
+                    price: Some(10_000),
+                    qty: 10,
+                })
+                .unwrap();
+            for r in &reports {
+                println!("  [seller] {}", r);
+            }
+        }
+    });
+
+    t1.join().unwrap();
+    t2.join().unwrap();
+
+    // Shut down the engine by dropping the last handle.
+    drop(handle);
+    let recovered = join_handle.join().unwrap();
+
+    println!("\n▸ Recovered engine after shutdown\n");
+    println!("  Journal entries: {}", recovered.journal.len());
+    println!("  Book orders:     {}", recovered.book.total_order_count());
+    println!(
+        "  Determinism:     {}",
+        if recovered.verify_determinism() {
+            "PASS ✓"
+        } else {
+            "FAIL ✗"
+        }
+    );
+
     println!("\n═══════════════════════════════════════════════════");
     println!("  Demo complete.");
     println!("═══════════════════════════════════════════════════");

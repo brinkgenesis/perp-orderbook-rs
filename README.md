@@ -1,10 +1,12 @@
 # perp-ob
 
-In-memory perpetual order book written in Rust.
+In-memory perpetual futures order book written in Rust.
 
 Supports limit and market (IOC) orders with FIFO price-time priority matching,
 cancel/replace, deterministic replay via an append-only event journal, and
 concurrent multi-threaded intake via an MPSC channel layer.
+
+See [`DESIGN.md`](DESIGN.md) for architecture, data-structure choices, and tradeoffs.
 
 ## Build & run
 
@@ -84,3 +86,7 @@ See `src/concurrent.rs` and the "Concurrent Intake (MPSC)" section in `DESIGN.md
 - **`debug_assert_invariants()`** runs after every state mutation in debug builds
   (zero cost in release).
 - **std library only** — no external runtime dependencies.
+
+## License
+
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 Gilbert Joa.

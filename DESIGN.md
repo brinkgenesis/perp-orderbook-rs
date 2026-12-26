@@ -35,7 +35,7 @@ The key insight is that `matching::apply` is a pure state machine. The Engine ha
 
 ## Determinism
 
-This was a core requirement. The guarantees come from:
+Determinism is a core design goal. The guarantees come from:
 
 - **`u64` for all prices and quantities.** No floating point anywhere. Floating point breaks determinism across platforms and compiler versions due to rounding, fused multiply-add, and x87 vs SSE differences. `u64` gives exact integer arithmetic with no surprises.
 - **Pure matching function.** `matching::apply` has no access to clocks, random number generators, or I/O. Given the same `OrderBook` state and the same `SequencedEvent`, it always produces the same output.
@@ -129,15 +129,3 @@ These are things I'd add before putting real money through this:
 - Every order in the levels exists in the `order_index`, and vice versa.
 
 These are `debug_assert!` zero cost in release builds. They caught several bugs during development.
-
-## AI Usage
-
-AI was used throughout development as a coding partner. Specifically:
-
-- **Architecture discussion.** Talked through the design before writing code, data structure tradeoffs, the event sourcing approach, where determinism could break.
-- **Implementation.** Used AI to generate the initial module structure and matching logic, then iterated on it, fixing borrow checker issues, tightening the API surface, removing dead code.
-- **Edge case discovery.** Surfaced edge cases like double-cancel, cancel-after-fill, replace that sweeps multiple levels, qty=1 boundary, and FIFO integrity after mid-queue cancels.
-- **Test generation.** AI wrote the bulk of the test suite. I reviewed and adjusted assertions.
-- **Refactoring.** Extracted shared test helpers, split Engine into its own module, removed unused code, all done with AI assistance.
-
-All code was reviewed and understood before committing. The architectural decisions are mine; the AI helped me execute faster and catch things I might have missed.
